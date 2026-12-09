@@ -1,0 +1,25 @@
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import { Observable, map } from 'rxjs';
+
+export interface SuccessResponse<T> {
+  data: T;
+}
+
+/** Wraps every successful response body as { data }. */
+@Injectable()
+export class ResponseInterceptor<T> implements NestInterceptor<
+  T,
+  SuccessResponse<T>
+> {
+  intercept(
+    _context: ExecutionContext,
+    next: CallHandler<T>,
+  ): Observable<SuccessResponse<T>> {
+    return next.handle().pipe(map((data) => ({ data })));
+  }
+}

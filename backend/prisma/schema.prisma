@@ -1,0 +1,40 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookingStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model Room {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique @db.VarChar(100)
+  capacity Int?
+  bookings Booking[]
+
+  @@map("rooms")
+}
+
+model Booking {
+  id             Int           @id @default(autoincrement())
+  roomId         Int           @map("room_id")
+  room           Room          @relation(fields: [roomId], references: [id])
+  bookerName     String        @map("booker_name") @db.VarChar(100)
+  startTime      DateTime      @map("start_time") @db.Timestamptz(3)
+  endTime        DateTime      @map("end_time") @db.Timestamptz(3)
+  status         BookingStatus @default(ACTIVE)
+  cancelCodeHash String        @map("cancel_code_hash")
+  cancelledAt    DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([roomId, status, startTime, endTime])
+  @@map("bookings")
+}
